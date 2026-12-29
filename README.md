@@ -4,7 +4,7 @@ Personal website, built by GitHub Pages with Jekyll. There is nothing to install
 
 ## Write an article
 
-Add a file to `_posts` named `YYYY-MM-DD-the-address.md`:
+Add a file to a `_posts` folder (create it for the first article) named `YYYY-MM-DD-the-address.md`:
 
 ```markdown
 ---
