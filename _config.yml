@@ -1,0 +1,8 @@
+title: Siddharth Kulkarni
+description: Sid builds tools for AI agents and the engineers who work with them, and produces music.
+url: https://siddharthkul.github.io
+permalink: /writing/:title/
+exclude: [README.md, v3/package.json, v3/package-lock.json, v3/gulpfile.js]
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
