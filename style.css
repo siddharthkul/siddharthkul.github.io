@@ -59,17 +59,21 @@ h1 i { font-style: normal; font-size: .88em; margin-right: -.08em }
 .rows p { position: relative }
 .rows .logo { position: absolute; left: -34px; top: 2px }
 
-/* Drum machine */
-#grid { display: grid; grid-template-columns: repeat(var(--steps, 16), minmax(0, 1fr)); margin-inline: -4px; user-select: none; -webkit-user-select: none }
+/* Groovebox */
+#grid { display: grid; grid-template-columns: repeat(var(--steps, 16), minmax(0, 1fr)); aspect-ratio: var(--steps, 16) / 7; margin-inline: -4px; user-select: none; -webkit-user-select: none }
 .step { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px }
 .step.now { background: var(--wash) }
-.step::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--dot); transition: width .16s, height .16s, background .16s, scale .3s }
+.step::before { content: ""; box-sizing: border-box; width: 4px; height: 4px; border-radius: 50%; background: var(--dot); transition: width .16s, height .16s, background .16s, scale .3s }
 @media (hover: hover) { .step:hover::before { background: var(--ink) } }
 .step[aria-pressed="true"]::before { background: var(--ink); width: var(--w); height: var(--h); border-radius: var(--r) }
-.step[data-row="0"] { --w: 34%; --h: 34%; --r: 50% }
-.step[data-row="1"] { --w: 10%; --h: 62%; --r: 1px }
-.step[data-row="2"] { --w: 56%; --h: 56%; --r: 2px }
-.step[data-row="3"] { --w: 74%; --h: 74%; --r: 50% }
+.step[data-row="0"] { --w: 84%; --h: 16%; --r: 99px }
+.step[data-row="1"] { --w: 40%; --h: 40%; --r: 50% }
+.step[data-row="1"][aria-pressed="true"]::before { background: none; border: 2.5px solid var(--ink) }
+.step[data-row="2"] { --w: 34%; --h: 34%; --r: 50% }
+.step[data-row="3"] { --w: 72%; --h: 36%; --r: 99px 99px 2px 2px }
+.step[data-row="4"] { --w: 10%; --h: 62%; --r: 1px }
+.step[data-row="5"] { --w: 56%; --h: 56%; --r: 2px }
+.step[data-row="6"] { --w: 74%; --h: 74%; --r: 50% }
 .step.now[aria-pressed="true"]::before { scale: 1.22; transition-duration: .16s, .16s, .16s, 0s }
 
 .controls { display: flex; gap: 24px; margin-top: 8px }
@@ -120,6 +124,7 @@ pre code { overflow-wrap: normal }
 @keyframes arrive { from { opacity: 0; translate: 0 10px } }
 
 @media (max-width: 600px) {
+  #grid { --steps: 8 }
   .rows li { grid-template-columns: 1fr; padding: 9px 0 }
   .rows .logo { position: static; margin-right: 8px; vertical-align: -5px }
 }
