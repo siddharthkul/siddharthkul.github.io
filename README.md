@@ -19,7 +19,7 @@ Push it to `master` and it appears at `/writing/the-address/` and in the homepag
 
 ## Files
 
-- `index.html` is the homepage, `script.js` its groovebox
+- `index.html` is the homepage, `script.js` its drum machine
 - `_layouts` holds the page shell and the article page
 - `logos` holds the company and school logos
 - `style.css` holds all styling, including page transitions
