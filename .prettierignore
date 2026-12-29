@@ -1,0 +1,12 @@
+# Older versions of the site, kept as they were
+/v1/
+/v2/
+/v3/
+
+# Prettier doesn't understand the Liquid tags in these templates
+*.html
+
+_site/
+.jekyll-cache/
+.idea/
+package-lock.json

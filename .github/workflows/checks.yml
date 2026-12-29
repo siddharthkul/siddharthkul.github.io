@@ -1,0 +1,53 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Formatting
+        run: npm run check:format
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run check:lint
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: npm run check:types
+
+  site:
+    name: Site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The same builder that GitHub Pages uses to publish the site
+      - uses: actions/jekyll-build-pages@v1
+      - name: Check the pages are there
+        run: |
+          for file in index.html style.css script.js theme.js v1/index.html v2/index.html v3/index.html; do
+            test -s "_site/$file" || { echo "::error::$file is missing from the built site"; exit 1; }
+          done
+          ! ls _site | grep -E '^(package.*\.json|eslint\.config\.mjs|tsconfig\.json|node_modules)$'

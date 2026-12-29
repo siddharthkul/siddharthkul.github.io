@@ -2,7 +2,16 @@ title: Siddharth Kulkarni
 description: Sid builds AI agent tools at Coinbase, and produces music.
 url: https://siddharthkul.github.io
 permalink: /writing/:title/
-exclude: [README.md, v3/package.json, v3/package-lock.json, v3/gulpfile.js]
+exclude:
+  - README.md
+  - package.json
+  - package-lock.json
+  - eslint.config.mjs
+  - tsconfig.json
+  - node_modules
+  - v3/package.json
+  - v3/package-lock.json
+  - v3/gulpfile.js
 defaults:
-  - scope: { path: "", type: posts }
+  - scope: { path: '', type: posts }
     values: { layout: post }

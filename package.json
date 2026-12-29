@@ -1,0 +1,19 @@
+{
+  "name": "siddharthkul.github.io",
+  "private": true,
+  "description": "Code checks only. The site itself needs nothing from here.",
+  "scripts": {
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "check:lint": "eslint --max-warnings 0 .",
+    "check:types": "tsc",
+    "check": "npm run check:format && npm run check:lint && npm run check:types"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

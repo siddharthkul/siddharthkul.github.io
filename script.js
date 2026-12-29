@@ -15,36 +15,45 @@
 
   // Everything sits on F and barely moves. Notes are MIDI numbers.
   const ROOT = 29;
-  const CHORDS = [[53, 60, 63, 67], [53, 61, 63, 68]]; // Swaps every two bars
+  const CHORDS = [
+    [53, 60, 63, 67],
+    [53, 61, 63, 68],
+  ]; // Swaps every two bars
   const LINE = [0, 0, 12, 0, 3, 0, 0, -2, 0, 1, 0, 12, 0, 3, 0, -2]; // Lead, in semitones from the root
   const hz = note => 440 * 2 ** ((note - 69) / 12);
   const STEP = 60 / 130 / 4;
-  const SWING = STEP * .08; // Every second step lands slightly late
+  const SWING = STEP * 0.08; // Every second step lands slightly late
 
   const grid = $('grid');
+  /** @param {Event} e @returns {HTMLElement} */
+  const target = e => /** @type {HTMLElement} */ (e.target);
+  /** @param {Event} e @returns {HTMLElement | null} */
+  const stepAt = e => target(e).closest('.step');
   const small = matchMedia('(max-width: 600px)');
   let steps = 16;
   let on = START.map(row => [...row].map(c => c === 'x'));
   let cells = [];
 
-  const paint = (r, c) => cells[r][c].setAttribute('aria-pressed', on[r][c]);
+  const paint = (r, c) => cells[r][c].setAttribute('aria-pressed', String(on[r][c]));
   const paintAll = () => cells.forEach((row, r) => row.forEach((_, c) => paint(r, c)));
 
   const build = () => {
     steps = small.matches ? 8 : 16;
-    grid.style.setProperty('--steps', steps);
+    grid.style.setProperty('--steps', String(steps));
     grid.replaceChildren();
-    cells = NAMES.map((name, r) => Array.from({ length: steps }, (_, c) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'step';
-      b.dataset.row = r;
-      b.dataset.col = c;
-      b.tabIndex = r || c ? -1 : 0;
-      b.setAttribute('aria-label', `${name}, step ${c + 1}`);
-      grid.append(b);
-      return b;
-    }));
+    cells = NAMES.map((name, r) =>
+      Array.from({ length: steps }, (_, c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'step';
+        b.dataset.row = String(r);
+        b.dataset.col = String(c);
+        b.tabIndex = r || c ? -1 : 0;
+        b.setAttribute('aria-label', `${name}, step ${c + 1}`);
+        grid.append(b);
+        return b;
+      }),
+    );
     paintAll();
   };
 
@@ -52,23 +61,28 @@
   let calm;
   const wave = change => {
     clearTimeout(calm);
-    cells.forEach(row => row.forEach((cell, c) => cell.style.setProperty('--d', `${c * 240 / steps}ms`)));
+    cells.forEach(row => row.forEach((cell, c) => cell.style.setProperty('--d', `${(c * 240) / steps}ms`)));
     change();
     calm = setTimeout(() => cells.flat().forEach(cell => cell.style.removeProperty('--d')), 600);
   };
 
   const set = (cell, value) => {
-    const r = +cell.dataset.row, c = +cell.dataset.col;
+    const r = +cell.dataset.row,
+      c = +cell.dataset.col;
     if (on[r][c] === value) return;
     on[r][c] = value;
     paint(r, c);
-    if (value && !playing) { wake(); PLAY[r](ctx.currentTime, c, 0, .4) }
+    if (value && !playing) {
+      wake();
+      PLAY[r](ctx.currentTime, c, 0, 0.4);
+    }
   };
 
   // Click to toggle, or drag to draw with a mouse
-  let brush = null, drawn = false;
+  let brush = null,
+    drawn = false;
   grid.addEventListener('pointerdown', e => {
-    const cell = e.target.closest('.step');
+    const cell = stepAt(e);
     drawn = false;
     if (!cell || e.pointerType !== 'mouse' || e.button) return;
     brush = cell.getAttribute('aria-pressed') !== 'true';
@@ -76,23 +90,26 @@
     set(cell, brush);
   });
   grid.addEventListener('pointerover', e => {
-    const cell = e.target.closest('.step');
+    const cell = stepAt(e);
     if (brush !== null && cell) set(cell, brush);
   });
-  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { brush = null });
+  for (const type of ['pointerup', 'pointercancel'])
+    addEventListener(type, () => {
+      brush = null;
+    });
   grid.addEventListener('click', e => {
-    const cell = e.target.closest('.step');
+    const cell = stepAt(e);
     if (cell && !(drawn && e.detail)) set(cell, cell.getAttribute('aria-pressed') !== 'true');
   });
   grid.addEventListener('focusin', e => {
-    grid.querySelector('[tabindex="0"]').tabIndex = -1;
-    e.target.tabIndex = 0;
+    cells.flat().find(cell => cell.tabIndex === 0).tabIndex = -1;
+    target(e).tabIndex = 0;
   });
   grid.addEventListener('keydown', e => {
     const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
     if (!move) return;
     e.preventDefault();
-    cells[+e.target.dataset.row + move[0]]?.[+e.target.dataset.col + move[1]]?.focus();
+    cells[+target(e).dataset.row + move[0]]?.[+target(e).dataset.col + move[1]]?.focus();
   });
 
   // Sound, all synthesised
@@ -112,7 +129,7 @@
       drive = ctx.createWaveShaper();
       drive.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.4));
       const trim = ctx.createGain();
-      trim.gain.value = .62;
+      trim.gain.value = 0.62;
       drive.connect(trim).connect(out);
 
       noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
@@ -123,7 +140,7 @@
       echo = ctx.createDelay();
       echo.delayTime.value = STEP * 3;
       const back = ctx.createGain();
-      back.gain.value = .5;
+      back.gain.value = 0.5;
       const dull = ctx.createBiquadFilter();
       dull.type = 'lowpass';
       dull.frequency.value = 1800;
@@ -139,12 +156,12 @@
       }
       room.buffer = tail;
       const wet = ctx.createGain();
-      wet.gain.value = .5;
+      wet.gain.value = 0.5;
       room.connect(wet).connect(duck);
     }
     if (ctx.state !== 'running') ctx.resume();
     out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(.8, ctx.currentTime, .005);
+    out.gain.setTargetAtTime(0.8, ctx.currentTime, 0.005);
   };
 
   const osc = (type, freq, detune = 0) => {
@@ -154,7 +171,11 @@
     o.detune.value = detune;
     return o;
   };
-  const hiss = () => { const s = ctx.createBufferSource(); s.buffer = noise; return s };
+  const hiss = () => {
+    const s = ctx.createBufferSource();
+    s.buffer = noise;
+    return s;
+  };
   const filter = (type, freq, q = 1) => {
     const f = ctx.createBiquadFilter();
     f.type = type;
@@ -163,16 +184,16 @@
     return f;
   };
   // Plays sources through an optional filter. The level rises over `attack`, then fades out by `length`.
-  const voice = (sources, t, { level, length, attack = 0, through, to = out, sends = [] }) => {
+  const voice = (sources, t, { level, length, attack = 0, through = null, to = out, sends = [] }) => {
     const g = ctx.createGain();
     if (attack) {
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(level, t + attack);
-      g.gain.setValueAtTime(level, t + length * .6);
+      g.gain.setValueAtTime(level, t + length * 0.6);
       g.gain.linearRampToValueAtTime(0, t + length);
     } else {
       g.gain.setValueAtTime(level, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + length);
+      g.gain.exponentialRampToValueAtTime(0.001, t + length);
     }
     if (through) through.connect(g);
     for (const s of sources) {
@@ -185,63 +206,89 @@
 
   // `move` drifts from 0 to 1 and back over eight bars, slowly opening and closing the filters
   const PLAY = [
-    (t, c, bar, move) => { // Pads: a cold, dark chord that swells and sinks
+    (t, c, bar, move) => {
+      // Pads: a cold, dark chord that swells and sinks
       const f = filter('lowpass', 180, 2);
       f.frequency.setValueAtTime(180, t);
       f.frequency.linearRampToValueAtTime(450 + move * 700, t + STEP * 7);
       f.frequency.linearRampToValueAtTime(180, t + STEP * 15);
-      voice(CHORDS[bar >> 1].flatMap(n => [osc('sawtooth', hz(n), -9), osc('sawtooth', hz(n), 9)]), t,
-        { level: .06, length: STEP * 15, attack: STEP * 3, through: f, to: duck, sends: [room] });
+      voice(
+        CHORDS[bar >> 1].flatMap(n => [osc('sawtooth', hz(n), -9), osc('sawtooth', hz(n), 9)]),
+        t,
+        { level: 0.06, length: STEP * 15, attack: STEP * 3, through: f, to: duck, sends: [room] },
+      );
     },
-    (t, c, bar) => { // Bells: struck metal, far away
+    (t, c, bar) => {
+      // Bells: struck metal, far away
       const f = hz(ROOT + 48 + (c % 3 === 0 ? 7 : bar === 3 ? 1 : 0));
-      const bell = osc('sine', f), ring = osc('sine', f * 2.76), depth = ctx.createGain();
+      const bell = osc('sine', f),
+        ring = osc('sine', f * 2.76),
+        depth = ctx.createGain();
       depth.gain.setValueAtTime(f * 2.2, t);
-      depth.gain.exponentialRampToValueAtTime(1, t + .22);
+      depth.gain.exponentialRampToValueAtTime(1, t + 0.22);
       ring.connect(depth).connect(bell.frequency);
       ring.start(t);
-      ring.stop(t + .5);
-      voice([bell], t, { level: .09, length: .5, to: duck, sends: [room, echo] });
+      ring.stop(t + 0.5);
+      voice([bell], t, { level: 0.09, length: 0.5, to: duck, sends: [room, echo] });
     },
-    (t, c, bar, move) => { // Lead: one saw through a sharp filter
+    (t, c, bar, move) => {
+      // Lead: one saw through a sharp filter
       const top = 500 + move * 2200;
       const f = filter('lowpass', top, 13);
       f.frequency.setValueAtTime(top, t);
-      f.frequency.exponentialRampToValueAtTime(160, t + .16);
-      voice([osc('sawtooth', hz(ROOT + 24 + LINE[c]))], t, { level: .19, length: .2, through: f, to: duck, sends: [echo] });
+      f.frequency.exponentialRampToValueAtTime(160, t + 0.16);
+      voice([osc('sawtooth', hz(ROOT + 24 + LINE[c]))], t, {
+        level: 0.19,
+        length: 0.2,
+        through: f,
+        to: duck,
+        sends: [echo],
+      });
     },
-    (t, c) => { // Bass: short and low, between the kicks
+    (t, c) => {
+      // Bass: short and low, between the kicks
       const n = hz(ROOT + (c % 4 === 3 ? 12 : 0));
       const f = filter('lowpass', 420, 4);
       f.frequency.setValueAtTime(420, t);
-      f.frequency.exponentialRampToValueAtTime(90, t + .14);
-      voice([osc('sawtooth', n), osc('sine', n)], t, { level: .42, length: .2, through: f, to: duck });
+      f.frequency.exponentialRampToValueAtTime(90, t + 0.14);
+      voice([osc('sawtooth', n), osc('sine', n)], t, { level: 0.42, length: 0.2, through: f, to: duck });
     },
-    (t, c) => { // Hat: open between the kicks, closed elsewhere
+    (t, c) => {
+      // Hat: open between the kicks, closed elsewhere
       const open = c % 4 === 2;
-      voice([hiss()], t, { level: open ? .16 : .1, length: open ? .13 : .035, through: filter('highpass', 9000) });
+      voice([hiss()], t, { level: open ? 0.16 : 0.1, length: open ? 0.13 : 0.035, through: filter('highpass', 9000) });
     },
-    t => voice([hiss()], t, { level: .85, length: .11, through: filter('bandpass', 1300, 1.6), sends: [room] }), // Clap
-    t => { // Kick, which also pushes everything else down for a moment
+    t => voice([hiss()], t, { level: 0.85, length: 0.11, through: filter('bandpass', 1300, 1.6), sends: [room] }), // Clap
+    t => {
+      // Kick, which also pushes everything else down for a moment
       const o = osc('sine', 210);
       o.frequency.setValueAtTime(210, t);
-      o.frequency.exponentialRampToValueAtTime(hz(ROOT), t + .07);
-      voice([o], t, { level: .9, length: .34, to: drive });
-      duck.gain.setValueAtTime(.22, t);
+      o.frequency.exponentialRampToValueAtTime(hz(ROOT), t + 0.07);
+      voice([o], t, { level: 0.9, length: 0.34, to: drive });
+      duck.gain.setValueAtTime(0.22, t);
       duck.gain.linearRampToValueAtTime(1, t + STEP * 2.6);
     },
   ];
 
   // Transport: schedule slightly ahead on the audio clock, draw when each step is heard
-  let playing = false, count = 0, next = 0, timer, queue = [], lit = -1;
+  let playing = false,
+    count = 0,
+    next = 0,
+    timer,
+    queue = [],
+    lit = -1;
   const light = c => {
-    cells.forEach(row => { row[lit]?.classList.remove('now'); row[c]?.classList.add('now') });
+    cells.forEach(row => {
+      row[lit]?.classList.remove('now');
+      row[c]?.classList.add('now');
+    });
     lit = c;
   };
   const tick = () => {
-    while (next < ctx.currentTime + .1) {
-      const c = count % steps, bar = Math.floor(count / 16) % 4;
-      const move = .5 - .5 * Math.cos(count / 128 * 2 * Math.PI);
+    while (next < ctx.currentTime + 0.1) {
+      const c = count % steps,
+        bar = Math.floor(count / 16) % 4;
+      const move = 0.5 - 0.5 * Math.cos((count / 128) * 2 * Math.PI);
       const t = next + (c % 2 ? SWING : 0);
       on.forEach((row, r) => row[c] && PLAY[r](t, c, bar, move));
       queue.push([t, c]);
@@ -262,7 +309,7 @@
     clearTimeout(timer);
     queue = [];
     out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(0, ctx.currentTime, .06); // let long notes fade
+    out.gain.setTargetAtTime(0, ctx.currentTime, 0.06); // let long notes fade
     light(-1);
     $('play').textContent = 'Play';
   };
@@ -270,33 +317,44 @@
     wake();
     playing = true;
     count = 0;
-    next = ctx.currentTime + .06;
+    next = ctx.currentTime + 0.06;
     $('play').textContent = 'Stop';
     tick();
     draw();
   };
-  $('play').onclick = () => playing ? stop() : play();
-  $('clear').onclick = () => { on = on.map(row => row.map(() => false)); paintAll() };
+  $('play').onclick = () => (playing ? stop() : play());
+  $('clear').onclick = () => {
+    on = on.map(row => row.map(() => false));
+    paintAll();
+  };
   $('shuffle').onclick = e => {
     const odds = [
-      c => c === 0 ? .9 : .02,
-      () => .11,
-      () => .3,
-      c => [0, .1, .85, .35][c % 4],
-      c => c % 4 === 2 ? .95 : .12,
-      c => c % 8 === 4 ? .8 : .03,
-      c => c % 4 === 0 ? 1 : .03,
+      c => (c === 0 ? 0.9 : 0.02),
+      () => 0.11,
+      () => 0.3,
+      c => [0, 0.1, 0.85, 0.35][c % 4],
+      c => (c % 4 === 2 ? 0.95 : 0.12),
+      c => (c % 8 === 4 ? 0.8 : 0.03),
+      c => (c % 4 === 0 ? 1 : 0.03),
     ];
     on = odds.map(p => Array.from({ length: 16 }, (_, c) => Math.random() < p(c)));
     e.detail ? wave(paintAll) : paintAll(); // Instant from the keyboard
   };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop() });
-  small.addEventListener('change', () => { if (playing) stop(); build() });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) stop();
+  });
+  small.addEventListener('change', () => {
+    if (playing) stop();
+    build();
+  });
   build();
 
   // The first visit draws the pattern in. Coming back from an article shows it already there.
   let seen = true;
-  try { seen = sessionStorage.getItem('seen'); sessionStorage.setItem('seen', 1) } catch {}
+  try {
+    seen = sessionStorage.getItem('seen') !== null;
+    sessionStorage.setItem('seen', '1');
+  } catch {}
   if (!seen) {
     cells.flat().forEach(cell => cell.setAttribute('aria-pressed', false));
     requestAnimationFrame(() => requestAnimationFrame(() => wave(paintAll)));
