@@ -51,6 +51,14 @@ h1 {
   text-wrap: balance;
 }
 
+/* Logos and emoji */
+.logo { width: 22px; height: 22px; border-radius: 25%; box-shadow: 0 0 0 1px light-dark(#0000001a, #ffffff33) }
+.nw { white-space: nowrap }
+h1 .logo { width: .84em; height: .84em; vertical-align: -.1em }
+h1 i { font-style: normal; font-size: .88em; margin-right: -.08em }
+.rows p { position: relative }
+.rows .logo { position: absolute; left: -34px; top: 2px }
+
 /* Drum machine */
 #grid { display: grid; grid-template-columns: repeat(var(--steps, 16), minmax(0, 1fr)); margin-inline: -4px; user-select: none; -webkit-user-select: none }
 .step { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px }
@@ -113,6 +121,7 @@ pre code { overflow-wrap: normal }
 
 @media (max-width: 600px) {
   .rows li { grid-template-columns: 1fr; padding: 9px 0 }
+  .rows .logo { position: static; margin-right: 8px; vertical-align: -5px }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
