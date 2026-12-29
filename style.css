@@ -282,7 +282,7 @@ h2 {
   margin: 0;
   padding: 0;
 }
-.rows li {
+.rows > li {
   display: grid;
   grid-template-columns: 164px minmax(0, 1fr);
   padding: 7px 0;
@@ -334,6 +334,28 @@ summary::after {
 }
 summary:focus-visible + .rows {
   animation: none;
+}
+
+.points {
+  grid-column: -2;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.points li {
+  position: relative;
+  padding: 2px 0 2px 16px;
+  text-wrap: pretty;
+}
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.75em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dim);
 }
 
 footer {
@@ -509,7 +531,7 @@ pre code {
   #grid {
     --steps: 8;
   }
-  .rows li {
+  .rows > li {
     grid-template-columns: 1fr;
     padding: 9px 0;
   }
