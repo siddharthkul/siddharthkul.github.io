@@ -48,6 +48,15 @@
     paintAll();
   };
 
+  // New shapes arrive from left to right. Old ones all leave at once.
+  let calm;
+  const wave = change => {
+    clearTimeout(calm);
+    cells.forEach(row => row.forEach((cell, c) => cell.style.setProperty('--d', `${c * 240 / steps}ms`)));
+    change();
+    calm = setTimeout(() => cells.flat().forEach(cell => cell.style.removeProperty('--d')), 600);
+  };
+
   const set = (cell, value) => {
     const r = +cell.dataset.row, c = +cell.dataset.col;
     if (on[r][c] === value) return;
@@ -268,7 +277,7 @@
   };
   $('play').onclick = () => playing ? stop() : play();
   $('clear').onclick = () => { on = on.map(row => row.map(() => false)); paintAll() };
-  $('shuffle').onclick = () => {
+  $('shuffle').onclick = e => {
     const odds = [
       c => c === 0 ? .9 : .02,
       () => .11,
@@ -279,9 +288,17 @@
       c => c % 4 === 0 ? 1 : .03,
     ];
     on = odds.map(p => Array.from({ length: 16 }, (_, c) => Math.random() < p(c)));
-    paintAll();
+    e.detail ? wave(paintAll) : paintAll(); // Instant from the keyboard
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop() });
   small.addEventListener('change', () => { if (playing) stop(); build() });
   build();
+
+  // The first visit draws the pattern in. Coming back from an article shows it already there.
+  let seen = true;
+  try { seen = sessionStorage.getItem('seen'); sessionStorage.setItem('seen', 1) } catch {}
+  if (!seen) {
+    cells.flat().forEach(cell => cell.setAttribute('aria-pressed', false));
+    requestAnimationFrame(() => requestAnimationFrame(() => wave(paintAll)));
+  }
 }
