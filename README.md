@@ -21,5 +21,6 @@ Push it to `master` and it appears at `/writing/the-address/` and in the homepag
 
 - `index.html` is the homepage, `script.js` its drum machine
 - `_layouts` holds the page shell and the article page
+- `logos` holds the company and school logos
 - `style.css` holds all styling, including page transitions
 - `v1`, `v2` and `v3` are older versions of the site
