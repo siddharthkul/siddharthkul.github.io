@@ -359,4 +359,12 @@
     cells.flat().forEach(cell => cell.setAttribute('aria-pressed', false));
     requestAnimationFrame(() => requestAnimationFrame(() => wave(paintAll)));
   }
+
+  // Remember when the earlier list was clicked, until the keyboard is really used on it
+  const summary = /** @type {HTMLElement} */ (document.querySelector('summary'));
+  summary.onpointerdown = () => summary.classList.add('clicked');
+  summary.onblur = () => summary.classList.remove('clicked');
+  summary.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') summary.classList.remove('clicked');
+  };
 }
