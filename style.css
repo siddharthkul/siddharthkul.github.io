@@ -349,6 +349,10 @@ summary::after {
 [open] > .rows {
   animation: arrive 0.24s var(--out);
 }
+/* A shortcut pressed after a click, such as a screenshot, would otherwise draw the keyboard's outline */
+summary.clicked {
+  outline: none;
+}
 summary:focus-visible + .rows {
   animation: none;
 }
