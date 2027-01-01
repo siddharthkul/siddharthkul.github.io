@@ -309,6 +309,27 @@ h2 {
   margin-right: 0.35em;
 }
 
+/* Roles at one company, joined by a line down from its logo */
+.roles {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 6px -23.5px;
+  width: 1px;
+  background: light-dark(#0000001f, #ffffff33);
+}
+.roles > li {
+  padding-top: 8px;
+}
+.roles > li + li {
+  padding-top: 16px;
+}
+
 /* Older work, tucked away */
 summary {
   display: flex;
@@ -613,6 +634,12 @@ pre code {
   .rows > li {
     grid-template-columns: 1fr;
     padding: 9px 0;
+  }
+  .roles {
+    padding-left: 30px;
+  }
+  .roles::before {
+    left: 10.5px;
   }
   .rows .logo {
     position: static;
