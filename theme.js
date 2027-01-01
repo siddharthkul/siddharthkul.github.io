@@ -30,4 +30,9 @@
       if (id === run) delete root.dataset.inverting;
     });
   };
+
+  // Links that leave the site open in a new tab, in articles too
+  for (const a of document.querySelectorAll('a')) {
+    if (a.protocol.startsWith('http') && a.origin !== location.origin) a.target = '_blank';
+  }
 }
