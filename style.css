@@ -582,6 +582,13 @@ pre code {
 }
 
 @media (max-width: 600px) {
+  .peek {
+    gap: 0;
+    margin-left: 6px;
+  }
+  .peek .logo + .logo {
+    margin-left: -5px;
+  }
   .lab {
     align-items: start;
     min-height: 290px;
