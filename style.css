@@ -307,13 +307,21 @@ summary {
   gap: 8px;
   width: fit-content;
   min-height: 44px;
-  color: var(--dim);
+  font-weight: 500;
   list-style: none;
   cursor: pointer;
-  transition: color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 summary::-webkit-details-marker {
+  display: none;
+}
+/* The logos inside, until the list is open and shows them itself */
+.peek {
+  display: flex;
+  gap: 6px;
+  margin-inline: 4px;
+}
+[open] > summary .peek {
   display: none;
 }
 summary::after {
@@ -568,9 +576,6 @@ pre code {
     text-decoration-color: currentColor;
   }
   .controls button:hover,
-  summary:hover {
-    color: var(--ink);
-  }
   .step:hover::before {
     background: var(--ink);
   }
